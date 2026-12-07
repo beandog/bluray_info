@@ -17,6 +17,12 @@
 #else
 #include <limits.h>
 #endif
+#ifdef _WIN32
+#include <io.h>
+#endif
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
 #include "libbluray/bluray.h"
 #include "libbluray/filesystem.h"
 #include "bluray_config.h"
@@ -293,14 +299,14 @@ int main(int argc, char **argv) {
 	snprintf(fnames_filename, PATH_MAX, "/tmp/bd_fnames_%i", random_number);
 
 	// It's read + write here because I'm going to open it with fdopen() later
-	fd_dnames = open(dnames_filename, O_RDWR | O_CREAT | O_TRUNC, 0644);
+	fd_dnames = open(dnames_filename, O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0644);
 
 	if(fd_dnames == -1) {
 		fprintf(stderr, "open(%s) failed\n", dnames_filename);
 		return 1;
 	}
 
-	fd_fnames = open(fnames_filename, O_RDWR | O_CREAT | O_TRUNC, 0644);
+	fd_fnames = open(fnames_filename, O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0644);
 
 	if(fd_fnames == -1) {
 		fprintf(stderr, "open(%s) failed\n", fnames_filename);
@@ -519,7 +525,7 @@ int main(int argc, char **argv) {
 
 		 memset(target_filename, '\0', PATH_MAX);
 		 snprintf(target_filename, PATH_MAX, "%s/%s", bluray_backup_dir, bluray_filenames[ix]);
-		 bluray_fd = open(target_filename, O_WRONLY | O_CREAT | O_APPEND | O_TRUNC, 0644);
+		 bluray_fd = open(target_filename, O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_BINARY, 0644);
 
 		if(bluray_fd == -1) {
 			fprintf(stderr, "open(\"%s\") failed, skipping\n", bluray_filenames[ix]);

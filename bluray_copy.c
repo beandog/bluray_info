@@ -15,6 +15,12 @@
 #else
 #include <limits.h>
 #endif
+#ifdef _WIN32
+#include <io.h>
+#endif
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
 #include "libbluray/bluray.h"
 #include "bluray_config.h"
 #include "bluray_device.h"
@@ -374,7 +380,7 @@ int main(int argc, char **argv) {
 
 	// Set fd output based on copying track to filename or sending to stdout
 	if(p_bluray_copy) {
-		bluray_copy.fd = open(bluray_copy.filename, O_WRONLY | O_CREAT | O_APPEND | O_TRUNC, 0644);
+		bluray_copy.fd = open(bluray_copy.filename, O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_BINARY, 0644);
 		if(!bluray_copy.fd) {
 			fprintf(stderr, "Could not open filename %s\n", bluray_copy.filename);
 			return 1;
