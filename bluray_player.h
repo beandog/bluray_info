@@ -1,10 +1,6 @@
 #ifndef BLURAY_PLAYER_H
 #define BLURAY_PLAYER_H
 
-#include <limits.h>
-#if defined(__linux__)
-#include <linux/limits.h>
-#endif
 #include "bluray_specs.h"
 
 struct bluray_player {

@@ -10,23 +10,20 @@
 #include <getopt.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#ifdef __linux__
-#include <linux/limits.h>
-#else
-#include <limits.h>
-#endif
 #ifdef _WIN32
 #include <io.h>
 #endif
 #ifndef O_BINARY
 #define O_BINARY 0
 #endif
-#include "libbluray/bluray.h"
+#include <libbluray/bluray.h>
 #include "bluray_config.h"
+#include "bluray_specs.h"
+#include "bluray_copy.h"
 #include "bluray_device.h"
 #include "bluray_open.h"
 #include "bluray_time.h"
-#include "bluray_copy.h"
+#include "bluray_udf.h"
 
 /**
  *   _     _
@@ -261,6 +258,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	bluray_udf_volname(bluray_info.udf_volname, device_filename);
 
 	// Find main playlist
 	uint32_t arr_playlists[bluray_info.titles];

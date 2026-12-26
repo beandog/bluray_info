@@ -9,18 +9,15 @@
 #include <getopt.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#ifdef __linux__
-#include <linux/limits.h>
-#else
-#include <limits.h>
-#endif
+#include <mpv/client.h>
 #include <libbluray/bluray.h>
+#include "bluray_specs.h"
 #include "bluray_config.h"
 #include "bluray_device.h"
 #include "bluray_open.h"
-#include "bluray_time.h"
 #include "bluray_player.h"
-#include <mpv/client.h>
+#include "bluray_time.h"
+#include "bluray_udf.h"
 
 /**
  *   _     _                                  _
@@ -283,6 +280,13 @@ int main(int argc, char **argv) {
 	struct bluray_info bluray_info;
 	// MPV does not list duplicate titles, so ignore them
 	retval = bluray_info_init(bd, &bluray_info, false);
+
+	if(retval) {
+		fprintf(stderr, "Couldn't open Blu-ray\n");
+		return 1;
+	}
+
+	bluray_udf_volname(bluray_info.udf_volname, device_filename);
 
 	struct bluray_title bluray_title;
 

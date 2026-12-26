@@ -1,5 +1,6 @@
 #include "bluray_open.h"
 #include "bluray_time.h"
+#include "bluray_device.h"
 
 /**
  * Get main Blu-ray metadata from disc
@@ -18,14 +19,15 @@ int bluray_info_init(struct bluray *bd, struct bluray_info *bluray_info, bool di
 	memset(bluray_info->disc_name, '\0', BLURAY_INFO_DISC_NAME_STRLEN);
 	const struct meta_dl *bd_meta = NULL;
 	bd_meta = bd_get_meta(bd);
+
 	if(bd_meta != NULL)
 		strncpy(bluray_info->disc_name, bd_meta->di_name, BLURAY_INFO_DISC_NAME_STRLEN - 1);
 
 	// Use the UDF volume name as disc title; will only work if input file
 	// is an image or disc.
-	memset(bluray_info->udf_volume_id, '\0', BLURAY_INFO_UDF_VOLUME_ID_STRLEN);
+	memset(bluray_info->udf_volname, '\0', BLURAY_INFO_UDF_VOLNAME_STRLEN);
 	if(bd_disc_info->udf_volume_id)
-		strncpy(bluray_info->udf_volume_id, bd_disc_info->udf_volume_id, BLURAY_INFO_UDF_VOLUME_ID_STRLEN - 1);
+		strncpy(bluray_info->udf_volname, bd_disc_info->udf_volume_id, BLURAY_INFO_UDF_VOLNAME_STRLEN - 1);
 
 	// Set the disc ID if AACS is present
 	memset(bluray_info->disc_id, '\0', BLURAY_INFO_DISC_ID_STRLEN);

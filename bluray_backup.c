@@ -12,25 +12,20 @@
 #include <getopt.h>
 #include <sys/stat.h>
 #include <time.h>
-#ifdef __linux__
-#include <linux/limits.h>
-#else
-#include <limits.h>
-#endif
 #ifdef _WIN32
 #include <io.h>
 #endif
 #ifndef O_BINARY
 #define O_BINARY 0
 #endif
-#include "libbluray/bluray.h"
-#include "libbluray/filesystem.h"
+#include <libbluray/bluray.h>
+#include <libbluray/filesystem.h>
+#include "bluray_specs.h"
 #include "bluray_config.h"
 #include "bluray_device.h"
 #include "bluray_open.h"
 #include "bluray_time.h"
-
-#define BLURAY_M2TS_UNIT_SIZE 6144
+#include "bluray_udf.h"
 
 /*
  *  _     _                           _                _

@@ -8,21 +8,18 @@
 #include <math.h>
 #include <getopt.h>
 #include <sys/stat.h>
-#ifdef __linux__
-#include <linux/limits.h>
-#else
-#include <limits.h>
-#endif
-#include "libbluray/bluray.h"
-#include "libbluray/meta_data.h"
+#include <libbluray/bluray.h>
+#include <libbluray/meta_data.h>
+#include "bluray_specs.h"
 #include "bluray_config.h"
+#include "bluray_audio.h"
+#include "bluray_chapter.h"
 #include "bluray_device.h"
 #include "bluray_open.h"
-#include "bluray_chapter.h"
-#include "bluray_audio.h"
-#include "bluray_video.h"
 #include "bluray_pgs.h"
 #include "bluray_time.h"
+#include "bluray_udf.h"
+#include "bluray_video.h"
 
 /**
  *   _     _                           _        __
@@ -289,6 +286,8 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	bluray_udf_volname(bluray_info.udf_volname, device_filename);
+
 	/** SORTING PLAYLISTS **/
 	uint32_t ix = 0;
 	uint8_t angle_ix = 0;
@@ -343,7 +342,7 @@ int main(int argc, char **argv) {
 	}
 
 	if(p_bluray_info) {
-		printf("Disc title: '%s', Volume name: '%s', Main playlist: %" PRIu32 ", AACS: %s, BD-J: %s, BD+: %s\n", bluray_info.disc_name, bluray_info.udf_volume_id, main_playlist, (bluray_info.aacs ? "yes" : "no"), (bluray_info.bdj ? "yes" : "no"), (bluray_info.bdplus ? "yes" : "no"));
+		printf("Disc title: '%s', Volume name: '%s', Main playlist: %" PRIu32 ", AACS: %s, BD-J: %s, BD+: %s\n", bluray_info.disc_name, bluray_info.udf_volname, main_playlist, (bluray_info.aacs ? "yes" : "no"), (bluray_info.bdj ? "yes" : "no"), (bluray_info.bdplus ? "yes" : "no"));
 	}
 
 	if(p_bluray_json) {
@@ -372,7 +371,7 @@ int main(int argc, char **argv) {
 		printf("{\n");
 		printf(" \"bluray\": {\n");
 		printf("  \"disc name\": \"%s\",\n", bluray_info.disc_name);
-		printf("  \"udf title\": \"%s\",\n", bluray_info.udf_volume_id);
+		printf("  \"udf volname\": \"%s\",\n", bluray_info.udf_volname);
 		printf("  \"disc id\": \"%s\",\n", bluray_info.disc_id);
 		printf("  \"main playlist\": %" PRIu32 ",\n", main_playlist);
 		printf("  \"longest playlist\": %" PRIu32 ",\n", longest_playlist);
