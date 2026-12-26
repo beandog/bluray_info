@@ -7,7 +7,8 @@
 #include <inttypes.h>
 #include <math.h>
 #include "bluray_open.h"
-#include "libbluray/bluray.h"
+#include "bluray_specs.h"
+#include <libbluray/bluray.h>
 
 uint64_t bluray_duration_seconds(uint64_t duration);
 

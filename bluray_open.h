@@ -6,19 +6,11 @@
 #include <stdbool.h>
 #include <string.h>
 #include <math.h>
+#include <libbluray/bluray.h>
+#include <libbluray/meta_data.h>
+#include <udfread/udfread.h>
 #include "bluray_config.h"
-#include "libbluray/bluray.h"
-#include "libbluray/meta_data.h"
-
-#define BLURAY_BLOCK_SIZE 192
-#define BLURAY_LANG_STRLEN 4
-#define BLURAY_INFO_DISC_ID_STRLEN 41
-#define BLURAY_INFO_UDF_VOLUME_ID_STRLEN 33
-#define BLURAY_INFO_PROVIDER_DATA_STRLEN 33
-#define BLURAY_INFO_DISC_NAME_STRLEN 256
-
-// Time format: 00:00:00.000
-#define BLURAY_INFO_TIME_STRLEN 13
+#include "bluray_specs.h"
 
 struct bluray_info {
 	char disc_name[BLURAY_INFO_DISC_NAME_STRLEN];

@@ -1,14 +1,10 @@
 #ifndef BLURAY_INFO_AUDIO_H
 #define BLURAY_INFO_AUDIO_H
-#define BLURAY_INFO_AUDIO_CODEC_STRLEN 9
-#define BLURAY_INFO_AUDIO_CODEC_NAME_STRLEN 19
-#define BLURAY_INFO_AUDIO_FORMAT_STRLEN 11
-#define BLURAY_INFO_AUDIO_RATE_STRLEN 10
-#define BLURAY_INFO_AUDIO_LANG_STRLEN 4
 
 #include <stdbool.h>
 #include <string.h>
-#include "libbluray/bluray.h"
+#include <libbluray/bluray.h>
+#include "bluray_specs.h"
 
 struct bluray_audio {
 	char lang[BLURAY_INFO_AUDIO_LANG_STRLEN];

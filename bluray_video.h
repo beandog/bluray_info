@@ -2,12 +2,8 @@
 #define BLURAY_INFO_VIDEO_H
 
 #include <string.h>
-#include "libbluray/bluray.h"
-
-#define BLURAY_INFO_VIDEO_CODEC_STRLEN 6
-#define BLURAY_INFO_VIDEO_CODEC_NAME_STRLEN 7
-#define BLURAY_INFO_VIDEO_FORMAT_STRLEN 7
-#define BLURAY_INFO_VIDEO_ASPECT_RATIO_STRLEN 7
+#include <libbluray/bluray.h>
+#include "bluray_specs.h"
 
 struct bluray_video {
 	char codec[BLURAY_INFO_VIDEO_CODEC_STRLEN];

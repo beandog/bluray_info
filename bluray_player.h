@@ -5,12 +5,7 @@
 #if defined(__linux__)
 #include <linux/limits.h>
 #endif
-
-#define BLURAY_PLAYER_CONFIG_DIR_STRLEN 23
-#define BLURAY_PLAYER_PATH_MAX ( PATH_MAX - 1 )
-#define BLURAY_PLAYER_LANG_STRLEN 4
-#define BLURAY_PLAYER_CHAPTER_STRLEN 5
-#define BLURAY_PLAYER_TITLE_STRLEN 10
+#include "bluray_specs.h"
 
 struct bluray_player {
 	char config_dir[BLURAY_PLAYER_CONFIG_DIR_STRLEN];

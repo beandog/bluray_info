@@ -3,7 +3,8 @@
 
 #include <stdlib.h>
 #include <inttypes.h>
-#include "libbluray/bluray.h"
+#include <libbluray/bluray.h>
+#include "bluray_specs.h"
 
 uint64_t bluray_chapter_first_position(struct bluray *bd, const uint32_t title_ix, const uint32_t chapter_ix);
 
