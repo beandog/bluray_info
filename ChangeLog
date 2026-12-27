@@ -1,5 +1,13 @@
 ChangeLog
 
+3.0
+- Switch build system to meson
+- Full build with MSYS2
+- Use libaacs as hard dependency
+- Use libudfread as hard dependency
+- Get UDF volume name with libudfread
+- Optional build of bluray_player
+
 2.1
 - bluray_backup: fix piping not working
 
