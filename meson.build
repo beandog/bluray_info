@@ -14,5 +14,5 @@ executable('bluray_copy', [ 'bluray_copy.c', 'bluray_open.c', 'bluray_time.c', '
 
 libmpv_dep = dependency('mpv', required: false)
 if(libmpv_dep.found())
-	executable('bluray_player', [ 'bluray_player.c', 'bluray_audio.c', 'bluray_open.c', 'bluray_pgs.c', 'bluray_time.c', 'bluray_udf.c', 'bluray_video.c' ], dependencies: [ libaacs_dep, libbluray_dep, libmpv_dep, m_dep ], install: true)
+	executable('bluray_player', [ 'bluray_player.c', 'bluray_audio.c', 'bluray_open.c', 'bluray_pgs.c', 'bluray_time.c', 'bluray_udf.c', 'bluray_video.c' ], dependencies: [ libaacs_dep, libbluray_dep, libmpv_dep, libudfread_dep, m_dep ], install: true)
 endif
