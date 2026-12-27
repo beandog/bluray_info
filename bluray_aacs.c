@@ -21,7 +21,7 @@ int bluray_aacs_open(char *device_filename, char *key_db_filename) {
 #else
 	strcpy(aacs_filename, device_filename);
 
-	setenv("AACS_DEBUG_MASK=1");
+	setenv("AACS_DEBUG_MASK", "1", 1);
 
 #endif
 
