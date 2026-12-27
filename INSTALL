@@ -1,18 +1,26 @@
-I've tried my best to port this to a lot of various operating systems, so it should just build and run out of the box. Check out https://github.com/beandog/bluray_info/wiki for build instructions on your OS.
+To build, you will need: libbluray, libaacs, and libudfread. For bluray_player, you will need libmpv.
+
+Build system is meson, so you can use basic setup, compile, and install commands.
+
+$ meson setup build
+$ meson compile -C build
+$ sudo meson install -C build
+
+If you need to reconfigure:
+
+$ meson setup --reconfigure build
+
+There is also a basic Makefile if you want to use that:
+
+$ make
+$ sudo make install
+
+I've tried my best to port this to other operating systems, so it should just build and run out of the box. Check out https://github.com/beandog/bluray_info/wiki for build instructions on your OS.
 
 You can see bluray_device.h to see which operating systems it's been ported to and tested on. If it's listed in there, it will use the default optical drive.
 
-If you want to use bluray_player, libmpv must be installed on the system.
+Please report bugs to https://github.com/beandog/bluray_info/issues
 
-Assuming cmake is already installed:
+Email me if you have any questions: steve.dibb@gmail.com
 
-$ cmake .
-$ make
-$ sudo make install
-
-If for some reason you are having problems with cmake, the original autotools will work. Install autoconf, automake, and m4 first.
-
-$ autoreconf -fi
-$ ./configure
-$ make
-$ sudo make install
+Have fun!
