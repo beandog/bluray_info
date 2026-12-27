@@ -6,6 +6,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <libaacs/aacs.h>
+#include "bluray_specs.h"
 
 int bluray_aacs_open(char *device_filename, char *keydb_filename);
 
