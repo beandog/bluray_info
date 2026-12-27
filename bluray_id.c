@@ -4,100 +4,77 @@
 #include <unistd.h>
 #include <inttypes.h>
 #include <stdbool.h>
+#include <limits.h>
 #include <fcntl.h>
-#include <getopt.h>
-#include <sys/stat.h>
 #include <libbluray/bluray.h>
 #include <libbluray/filesystem.h>
-#include "bluray_open.h"
 #include "bluray_specs.h"
+#include "bluray_open.h"
+
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
 
 int main(int argc, char **argv) {
 
-	bool debug = false;
+	bool debug;
+	if(getenv("BLURAY_INFO_DEBUG"))
+		debug = true;
 
-	bool exit_help = false;
-	char key_db_filename[PATH_MAX] = {'\0'};
-	int g_opt = 0;
-	int g_ix = 0;
-	struct option p_long_opts[] = {
-		{ "keydb", required_argument, NULL, 'k' },
-		{ "debug", required_argument, NULL, 'z' },
-		{ 0, 0, 0, 0 }
-	};
-	while((g_opt = getopt_long(argc, argv, "kz", p_long_opts, &g_ix)) != -1) {
+	char *env;
 
-		switch(g_opt) {
-			case 'k':
-				memset(key_db_filename, '\0', PATH_MAX);
-				strncpy(key_db_filename, optarg, PATH_MAX - 1);
-				break;
-			case 'z':
-				debug = true;
-				break;
-			case 0:
-			default:
-				printf("bluray_id - calculate Blu-ray unique identifier\n");
-				printf("\n");
-				printf("Usage: bluray_id [path] [options]\n");
-				printf("\n");
-				printf("Options:\n");
-				printf("  -k, --keydb <filename>   Location to KEYDB.cfg\n");
-				exit_help = true;
-				break;
-		}
-	}
+	env = getenv("TMP");
+	if(env == NULL)
+		env = getenv("TMPDIR");
+	if(env == NULL)
+		env = getenv("TEMP");
 
-	if(exit_help)
-		return 0;
+	char tmp_dir[PATH_MAX];
+	memset(tmp_dir, '\0', PATH_MAX);
+
+	if(env == NULL)
+		strncpy(tmp_dir, "/tmp/id_XXXXXX", PATH_MAX);
+	else
+		sprintf(tmp_dir, "%s/%s", env, "id_XXXXXX");
 
 	char device_filename[PATH_MAX];
 	memset(device_filename, '\0', PATH_MAX);
 
-	if (argv[optind])
-		strncpy(device_filename, argv[optind], PATH_MAX - 1);
+	if(argc == 1)
+		strcpy(device_filename, DEFAULT_BLURAY_DEVICE);
 	else
-		strncpy(device_filename, DEFAULT_BLURAY_DEVICE, PATH_MAX - 1);
+		strcpy(device_filename, argv[1]);
 
 	BLURAY *bd = NULL;
-	struct stat s_buffer;
+	bd = bd_open(device_filename, NULL);
 
-	if(strlen(key_db_filename)) {
-		if(stat(key_db_filename, &s_buffer) != 0) {
-			fprintf(stderr, "Could not open device %s and KEYDB file %s\n", device_filename, key_db_filename);
-			return 1;
-		}
-		bd = bd_open(device_filename, key_db_filename);
-	}
-	if(bd == NULL && (stat("KEYDB.cfg", &s_buffer) == 0))
-		bd = bd_open(device_filename, "KEYDB.cfg");
-	if(bd == NULL)
-		bd = bd_open(device_filename, NULL);
 	if (bd == NULL) {
-		fprintf(stderr, "Can't open device %s.\n", device_filename);
+		fprintf(stderr, "bd_open(%s) failed\n", device_filename);
 		return 1;
 	}
 
-	char src_filename[PATH_MAX];
-	memset(src_filename, '\0', PATH_MAX);
+	char src_filename[BLURAY_FILENAME_STRLEN];
+	memset(src_filename, '\0', BLURAY_FILENAME_STRLEN);
 
-	char tmp_template[] = "/tmp/id_XXXXXX";
 	int fd = 0;
 
-	char *str = mkdtemp(tmp_template);
+	char *str = mkdtemp(tmp_dir);
 	if(str == NULL) {
-		fprintf(stderr, "Couldn't create temporary directory %s\n", str);
-		return 1;
+		fprintf(stderr, "couldn't create temporary directory\n");
 	}
 
 	BD_DIRENT *bdnd_dirent = NULL;
 	bdnd_dirent = calloc(1, sizeof(BD_DIRENT));
+	if(bdnd_dirent == NULL) {
+		fprintf(stderr, "calloc() for bdnd_dirent failed\n");
+		return 1;
+	}
 
 	struct bd_dir_s *bdnd_dir = NULL;
 	bdnd_dir = bd_open_dir(bd, "BDMV/BACKUP/CLIPINF/");
 
 	if(bdnd_dir == NULL) {
-		fprintf(stderr, "Opening Blu-ray directory 'BDMV/BACKUP/CLIPINF/' failed\n");
+		fprintf(stderr, "bd_open_dir(bd, parent_dir) failed\n");
 		return 1;
 	}
 
@@ -116,8 +93,8 @@ int main(int argc, char **argv) {
 
 	ssize_t w;
 
-	char clpi_filename[PATH_MAX];
-	memset(clpi_filename, '\0', PATH_MAX);
+	char clpi_filename[BLURAY_FILENAME_STRLEN];
+	memset(clpi_filename, '\0', BLURAY_FILENAME_STRLEN);
 
 	char dest_filename[PATH_MAX];
 	memset(dest_filename, '\0', PATH_MAX);
@@ -143,12 +120,18 @@ int main(int argc, char **argv) {
 		if(debug)
 			fprintf(stderr, "%s -> %s\n", clpi_filename, dest_filename);
 
-		fd = open(dest_filename, O_RDWR | O_CREAT | O_TRUNC, 0644);
+		fd = open(dest_filename, O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_BINARY, 0644);
+
+		if(fd == -1) {
+			fprintf(stderr, "Could not not open %s\n", dest_filename);
+			return 1;
+		}
 
 		bd_file = bd_open_file_dec(bd, clpi_filename);
 
 		if(bd_file == NULL) {
-			continue;
+			fprintf(stderr, "Could not open %s\n", clpi_filename);
+			return 1;
 		}
 
 		if(!strstr(bdnd_dirent->d_name, ".clpi"))
@@ -159,14 +142,14 @@ int main(int argc, char **argv) {
 			amount_read = bd_file->read(bd_file, buffer, BLURAY_M2TS_UNIT_SIZE);
 
 			if(amount_read < 0) {
-				fprintf(stderr, "Reading %s failed\n", bdnd_dirent->d_name);
+				fprintf(stderr, "bd_file->read() failed\n");
 				return 1;
 			}
 
 			w = write(fd, buffer, amount_read);
 
 			if(w == -1) {
-				fprintf(stderr, "Writing to temporary file failed\n");
+				fprintf(stderr, "write() failed\n");
 				return 1;
 			}
 
