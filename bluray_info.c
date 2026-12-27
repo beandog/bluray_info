@@ -12,6 +12,7 @@
 #include <libbluray/meta_data.h>
 #include "bluray_specs.h"
 #include "bluray_config.h"
+#include "bluray_aacs.h"
 #include "bluray_audio.h"
 #include "bluray_chapter.h"
 #include "bluray_device.h"
@@ -253,6 +254,10 @@ int main(int argc, char **argv) {
 		strncpy(device_filename, argv[optind], PATH_MAX - 1);
 	else
 		strncpy(device_filename, DEFAULT_BLURAY_DEVICE, PATH_MAX - 1);
+
+	// Check encryption
+	if(debug)
+		bluray_aacs_open(device_filename, key_db_filename);
 
 	// Open device
 	BLURAY *bd = NULL;
