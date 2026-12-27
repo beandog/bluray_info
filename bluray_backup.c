@@ -290,8 +290,23 @@ int main(int argc, char **argv) {
 	char dnames_filename[PATH_MAX];
 	char fnames_filename[PATH_MAX];
 
-	snprintf(dnames_filename, PATH_MAX, "/tmp/bd_dnames_%i", random_number);
-	snprintf(fnames_filename, PATH_MAX, "/tmp/bd_fnames_%i", random_number);
+	char *env;
+	env = getenv("TMP");
+	if(env == NULL)
+		env = getenv("TMPDIR");
+	if(env == NULL)
+		env = getenv("TEMP");
+
+	char tmp_dir[PATH_MAX];
+	memset(tmp_dir, '\0', PATH_MAX);
+
+	if(env == NULL)
+		strncpy(tmp_dir, "/tmp", PATH_MAX);
+	else
+		snprintf(tmp_dir, PATH_MAX, "%s", env);
+
+	snprintf(dnames_filename, PATH_MAX, "%s/bd_dnames_%i", tmp_dir, random_number);
+	snprintf(fnames_filename, PATH_MAX, "%s/bd_fnames_%i", tmp_dir, random_number);
 
 	// It's read + write here because I'm going to open it with fdopen() later
 	fd_dnames = open(dnames_filename, O_RDWR | O_CREAT | O_TRUNC | O_BINARY, 0644);
