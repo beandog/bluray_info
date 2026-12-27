@@ -33,6 +33,8 @@ bool bluray_udf_volname(char *dest_str, char *device_filename) {
 
 	strncpy(dest_str, udfread_get_volume_id(udf), BLURAY_INFO_UDF_VOLNAME_STRLEN);
 
+	udfread_close(udf);
+
 	return true;
 
 }
